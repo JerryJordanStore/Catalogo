@@ -10,6 +10,8 @@
 </head>
 <body>
 
+  <!-- CABECERA COMPLETA (cinta + header): fija en PC, estática en móvil -->
+  <div class="site-header" id="site-header">
   <!-- ANNOUNCEMENT MARQUEE -->
   <div class="marquee-bar">
     <div class="marquee-track" id="tickerTrack"></div>
@@ -34,6 +36,13 @@
       </div>
     </div>
   </header>
+  </div>
+
+  <!-- CARRITO FLOTANTE (SOLO MÓVIL) -->
+  <button class="cart-fab" id="cart-fab" type="button" aria-label="Abrir carrito" aria-haspopup="dialog" aria-controls="cart-drawer">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span class="cart-badge" id="cart-fab-badge">0</span>
+  </button>
 
   <!-- HERO -->
   <section class="hero">

@@ -24,11 +24,14 @@
   }
 
   /* --- CORRECCIÓN DE FRANJA BLANCA --- */
+  /* html recorta el desborde horizontal; body usa "clip" para NO volverse
+     contenedor de scroll (si no, position:sticky del header deja de funcionar) */
   html, body {
     width: 100%;
     max-width: 100vw;
-    overflow-x: hidden;
   }
+  html{ overflow-x: hidden; }
+  body{ overflow-x: clip; }
   html{scroll-behavior:smooth;}
   body{
     background-color:var(--ivory);
@@ -128,8 +131,12 @@
       transform: translateX(-50%);
     }
   }
-  header{
+  /* Contenedor: cinta infinita + header. Fijo en PC, estático en móvil */
+  .site-header{
     position:sticky; top:0; z-index:50;
+  }
+  header{
+    position:relative;
     background:rgba(17,17,17,0.95);
     backdrop-filter:blur(10px);
     border-bottom:1px solid rgba(255,255,255,0.08);
@@ -204,6 +211,34 @@
   }
   .cart-badge.bump{ transform:scale(1.35);}
   .burger{display:none;}
+
+  /* ---------- CARRITO FLOTANTE (solo móvil) ---------- */
+  .cart-fab{ display:none; }
+
+  @media (max-width: 980px){
+    /* En móvil el header queda arriba y NO sigue al usuario */
+    .site-header{ position:relative; }
+
+    .cart-fab{
+      display:flex; align-items:center; justify-content:center;
+      position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+      width:56px; height:56px; border-radius:50%;
+      background:var(--ink); color:var(--white);
+      border:1.5px solid rgba(255,255,255,0.25);
+      box-shadow:0 8px 22px rgba(0,0,0,0.35);
+      cursor:pointer; font-family:inherit;
+      z-index:60;
+      opacity:0; transform:translateY(20px) scale(.85);
+      pointer-events:none;
+      transition:opacity .3s ease, transform .3s ease;
+    }
+    .cart-fab.visible{
+      opacity:1; transform:translateY(0) scale(1);
+      pointer-events:auto;
+    }
+    .cart-fab:active{ transform:scale(.94); }
+    .cart-fab .cart-badge{ top:-4px; right:-4px; }
+  }
  
   /* ---------- HERO ---------- */
   .hero{
@@ -962,13 +997,13 @@
     position:fixed; top:0; right:0; height:100%;
     width:420px; max-width:92vw;
     background:var(--ivory);
-    box-shadow:-20px 0 50px rgba(25,20,16,0.25);
+    box-shadow:none;
     z-index:100;
     display:flex; flex-direction:column;
     transform:translateX(100%);
-    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
   }
-  .cart-drawer.open{transform:translateX(0);}
+  .cart-drawer.open{transform:translateX(0); box-shadow:-20px 0 50px rgba(25,20,16,0.25);}
  
   .cart-drawer-head{
     display:flex; align-items:center; justify-content:space-between;
@@ -1300,3 +1335,81 @@
     .pm-zoom-frame img{max-height:42vh;}
     .pm-info h2{font-size:26px;}
   }
+
+  /* ---------- HEADER: normal arriba, glassmorphism al deslizar ---------- */
+  header{ transition:background .35s ease, box-shadow .35s ease, border-color .35s ease; }
+
+  /* PC: la cinta se va con el scroll y solo la barra del logo queda fija */
+  @media (min-width: 981px){
+    .site-header{ top:calc(-1 * var(--marquee-h, 36px)); }
+  }
+
+  /* ====== AJUSTA AQUÍ EL GLASSMORPHISM ====== */
+  .site-header{
+    --glass-tint:0.45;
+    --glass-blur:22px;
+    --glass-sat:180%;
+    --glass-shine:0.14;
+    --glass-border:0.18;
+  }
+  .site-header.scrolled header{
+    background:
+      linear-gradient(135deg, rgba(255,255,255,var(--glass-shine)) 0%, rgba(255,255,255,calc(var(--glass-shine) * 0.2)) 50%, rgba(255,255,255,calc(var(--glass-shine) * 0.7)) 100%),
+      rgba(17,17,17,var(--glass-tint));
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+    backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+    border-bottom:1px solid rgba(255,255,255,var(--glass-border));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.22),
+      0 10px 30px -12px rgba(0,0,0,0.45);
+  }
+  .site-header.scrolled .icon-btn{
+    background:rgba(255,255,255,0.08);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,0.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .site-header.scrolled .icon-btn:hover{
+    background:rgba(255,255,255,0.9);
+    color:var(--ink);
+    border-color:rgba(255,255,255,0.9);
+  }
+
+  @media (min-width: 981px){
+    .site-header.scrolled .nav-links{ gap:6px; }
+    .site-header.scrolled .nav-links a{
+      padding:8px 14px;
+      border-radius:999px;
+      transition:background .25s ease, color .25s ease;
+    }
+    .site-header.scrolled .nav-links a::after{ display:none; }
+    .site-header.scrolled .nav-links a:hover{
+      background:rgba(255,255,255,0.14);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22);
+    }
+  }
+
+  @media (max-width: 980px){
+    .site-header.scrolled .nav-links{
+      background:rgba(17,17,17,0.72);
+      -webkit-backdrop-filter:blur(22px) saturate(180%);
+      backdrop-filter:blur(22px) saturate(180%);
+    }
+  }
+
+  /* ---------- BOTÓN HAMBURGUESA: círculo blanco con rayitas siempre negras ---------- */
+  .site-header .burger,
+  .site-header .burger:hover,
+  .site-header .burger:focus,
+  .site-header .burger:active,
+  .site-header.scrolled .burger,
+  .site-header.scrolled .burger:hover{
+    background:#fff;
+    color:var(--ink);
+    border-color:rgba(255,255,255,0.9);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    cursor:pointer;
+  }
+  .site-header .burger svg{ stroke:var(--ink); }

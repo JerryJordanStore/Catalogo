@@ -645,10 +645,13 @@ function cartCount() {
 }
 
 function bumpBadge() {
-  const badge = document.getElementById("cart-badge");
-  badge.classList.remove("bump");
-  void badge.offsetWidth; // reinicia la animación
-  badge.classList.add("bump");
+  ["cart-badge", "cart-fab-badge"].forEach((id) => {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    badge.classList.remove("bump");
+    void badge.offsetWidth; // reinicia la animación
+    badge.classList.add("bump");
+  });
 }
 
 // ---- Render del panel del carrito ----
@@ -661,6 +664,8 @@ function renderCart() {
   const whatsappBtn = document.getElementById("whatsapp-btn");
 
   badge.textContent = cartCount();
+  const fabBadge = document.getElementById("cart-fab-badge");
+  if (fabBadge) fabBadge.textContent = cartCount();
 
   if (cart.length === 0) {
     itemsEl.style.display = "none";
@@ -853,6 +858,30 @@ function closeCart() {
 }
 
 cartBtn.addEventListener("click", () => { renderCart(); openCart(); });
+
+// ---- Carrito flotante (móvil): aparece al deslizar hacia abajo ----
+const cartFab = document.getElementById("cart-fab");
+if (cartFab) {
+  cartFab.addEventListener("click", () => { renderCart(); openCart(); });
+
+  const siteHeader = document.getElementById("site-header");
+  const mobileMQ = window.matchMedia("(max-width: 980px)");
+  let fabTicking = false;
+
+  function updateCartFab() {
+    fabTicking = false;
+    // Aparece cuando el header ya salió de la pantalla
+    const threshold = siteHeader ? siteHeader.offsetHeight : 120;
+    const show = mobileMQ.matches && window.scrollY > threshold;
+    cartFab.classList.toggle("visible", show);
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!fabTicking) { fabTicking = true; requestAnimationFrame(updateCartFab); }
+  }, { passive: true });
+  window.addEventListener("resize", updateCartFab);
+  updateCartFab();
+}
 cartClose.addEventListener("click", closeCart);
 cartOverlay.addEventListener("click", closeCart);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
@@ -1115,3 +1144,23 @@ productModalBody.addEventListener("click", (e) => {
 productModalClose.addEventListener("click", closeProductModal);
 productModalOverlay.addEventListener("click", closeProductModal);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeProductModal(); });
+
+// ---- Header: normal arriba, glassmorphism al deslizar; la cinta desaparece ----
+(function () {
+  const siteHeader = document.getElementById("site-header");
+  if (!siteHeader) return;
+  const marquee = siteHeader.querySelector(".marquee-bar");
+
+  function setMarqueeHeight() {
+    if (marquee) siteHeader.style.setProperty("--marquee-h", marquee.offsetHeight + "px");
+  }
+  function updateHeaderState() {
+    siteHeader.classList.toggle("scrolled", window.scrollY > 10);
+  }
+
+  setMarqueeHeight();
+  updateHeaderState();
+  window.addEventListener("load", setMarqueeHeight);
+  window.addEventListener("resize", setMarqueeHeight);
+  window.addEventListener("scroll", updateHeaderState, { passive: true });
+})();
